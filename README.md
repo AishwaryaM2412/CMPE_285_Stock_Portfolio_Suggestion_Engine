@@ -2,8 +2,12 @@
 
 A Streamlit app that takes a dollar amount and one or two investing
 strategies, suggests a basket of stocks/ETFs for each strategy, shows how
-the money would be divided, and displays the live current value and a
-5-trading-day value trend for the resulting portfolio.
+the money would be divided, and displays the live current value
+(auto-refreshing every few seconds) and a 5-trading-day value history for
+the resulting portfolio.
+
+**Graders: the 10 test cases and setup instructions are in
+[`TEST_CASES.md`](TEST_CASES.md).**
 
 > **Educational demo only.** This is a class project, not financial advice.
 > The stock/ETF picks are illustrative examples of each investing style,
@@ -27,9 +31,11 @@ pip install -r requirements.txt
 pytest
 ```
 
-You should see 22 tests pass. The test suite runs **fully offline** - all
-network-dependent code (`portfolio_engine/data_provider.py`) is tested
-against a fake/mocked data source, never against the real internet. This
+You should see 36 tests pass. `tests/test_acceptance.py` contains the 10
+graded test cases from `TEST_CASES.md` (TC-01..TC-10), and drives the real
+`app.py` through Streamlit's `AppTest` harness. The test suite runs **fully
+offline** - all network-dependent code (`portfolio_engine/data_provider.py`)
+is tested against a fake/mocked data source, never against the real internet. This
 was deliberate: it means the test suite's pass/fail result never depends on
 Yahoo Finance being up, rate limits, or market hours.
 
@@ -45,25 +51,29 @@ This opens a browser tab (usually `http://localhost:8501`). In the form:
 2. Pick 1 or 2 investment strategies from the dropdown.
 3. Click **Generate Portfolio**.
 
+If Yahoo Finance is unreachable (e.g. for a recorded demo backup), start
+with simulated prices: `PORTFOLIO_DEMO_MODE=1 streamlit run app.py`. A
+yellow DEMO MODE banner makes clear the prices are not real.
+
 ## Step 4 - Where to see the results
 
 Everything renders on the same page, in this order:
 
-1. **Stocks selected for your strategy** - every (strategy, ticker) line
-   item and how many dollars went to it.
-2. **How your money is divided (consolidated by ticker)** - the same
-   information collapsed into one row per ticker (relevant when two chosen
-   strategies both suggest the same stock - see Decision #3 below), with
-   share counts and the purchase price used.
-3. **Current portfolio value** - amount invested vs. current live value
-   (fetched from Yahoo Finance at the moment you click the button), with
-   the dollar and percentage change.
-4. **5-day portfolio value trend** - a line chart of what this exact
-   portfolio would have been worth on each of the last 5 trading days (see
-   Decision #5 below for exactly what this means).
+1. **Stocks / ETFs selected for your strategy** - one table per chosen
+   strategy: ticker, name, why it fits the strategy, dollars and % of total.
+2. **How your money is divided** - the per-strategy split (50/50 for two
+   strategies), then one row per ticker (duplicates merged - see Decision
+   #3) with % of portfolio, purchase price, share count, and a bar chart.
+3. **Current portfolio value (live)** - amount invested, current value and
+   gain/loss, plus a per-ticker live price table. Re-fetched from Yahoo
+   Finance automatically (every 10 s by default; 5/10/30/60 s or Off in the
+   sidebar) with an "as of HH:MM:SS" timestamp and a **Refresh now** button.
+4. **5-day portfolio value history** - line chart plus table (with daily
+   $ and % change) of what this exact portfolio was worth at the close of
+   each of the last 5 trading days (see Decision #5).
 
-A **Download holdings as CSV** button at the bottom exports the
-consolidated holdings table.
+Download buttons at the bottom export the holdings table and the 5-day
+history as CSV. Results stay on screen across refreshes and downloads.
 
 ## Project layout
 
@@ -72,10 +82,13 @@ app.py                          - Streamlit UI (thin: wires input -> engine -> d
 portfolio_engine/
   strategies.py                 - the 5 strategies -> stock/ETF mapping (Decision #2)
   allocator.py                  - money-division logic (Decision #3)
-  data_provider.py               - live price/history lookups via yfinance, isolated behind an interface
-  portfolio.py                  - consolidates allocations into holdings; computes value + 5-day trend (Decision #5)
+  data_provider.py              - live price/history lookups via yfinance, isolated behind an interface
+                                  (+ DemoMarketDataProvider, simulated prices for PORTFOLIO_DEMO_MODE=1 only)
+  portfolio.py                  - consolidates allocations into holdings; live valuation + 5-day trend (Decision #5)
+TEST_CASES.md                   - the 10 graded test cases with setup instructions
 tests/
-  fakes.py                      - offline fake market-data provider used by every test
+  fakes.py                      - offline fake market-data providers used by every test
+  test_acceptance.py            - TC-01..TC-10 from TEST_CASES.md, run against the real app.py UI
   test_strategies.py            - every strategy has >=3 instruments, etc.
   test_allocator.py             - money-division math, input validation
   test_portfolio.py             - consolidation, current value, 5-day trend math
@@ -114,8 +127,9 @@ mechanism for the user to express finer-grained weighting.
 
 **4. How to present the weekly/5-day history:** a line chart
 (`st.line_chart`), x-axis = trading date, y-axis = total portfolio value in
-USD. A table was considered but a chart makes the trend direction
-immediately visible, which is the point of showing it at all.
+USD, shown next to a table with the exact values and the daily $/% change.
+The chart makes the trend direction immediately visible; the table gives
+the exact numbers.
 
 **5. What "5-day portfolio value" actually means:** since this engine only
 ever simulates "buy this portfolio right now" (there's no real brokerage
@@ -124,23 +138,39 @@ take the share counts this portfolio holds **today**, and for each of the
 last 5 trading days, multiply those same share counts by that day's actual
 historical closing price per ticker, summed across all tickers. In other
 words: "what would this exact portfolio have been worth on each of the last
-5 trading days, holding today's share counts." This is implemented in
+5 trading days, holding today's share counts." Only dates on which every
+holding has a closing price are used, so a data gap in one ticker never
+shows up as a fake drop. This is implemented in
 `portfolio_engine/portfolio.py::five_day_trend`.
 
+**5b. "Updated up to the second":** the current-value section is a
+Streamlit fragment that re-fetches live prices on a timer (default 10 s,
+user-adjustable) without re-running the purchase, and stamps each refresh
+with the time. Prices are fetched in parallel, one request per unique
+ticker. Yahoo Finance quotes for U.S. stocks are near-real-time during
+market hours; outside them the last close is shown.
+
 **6. Extra features implemented beyond the minimum:**
-   - CSV export of the consolidated holdings table.
+   - Live auto-refresh of the current value with a user-selectable
+     interval, timestamp, and manual "Refresh now".
+   - Per-holding live table: current price, value and gain/loss per ticker.
+   - "Why it fits" rationale for every suggested stock/ETF, and a
+     one-line description of each strategy in the sidebar.
+   - Allocation bar chart and % of portfolio per holding.
+   - CSV export of the holdings table and of the 5-day history.
    - Dollar-and-percentage gain/loss display (invested vs. current value),
      not just the raw current value.
    - Input validation with clear error messages (amount below $5,000,
      zero strategies selected, more than 2 selected, the same strategy
      picked twice).
    - Graceful error handling for live-data failures (bad ticker, network
-     issue) - the app shows a clear message and stops, rather than
-     crashing with a stack trace.
+     issue) - the app shows a clear message rather than crashing; if a
+     later auto-refresh fails, the last good prices stay on screen.
+   - Offline demo mode (`PORTFOLIO_DEMO_MODE=1`) as a backup for the video.
 
 ## A note on how this was verified
 
-The 22-test suite was actually run with `pytest` and genuinely passes (not
+The 36-test suite was actually run with `pytest` and genuinely passes (not
 just hand-verified) - PyPI and `pip install` work fine wherever this was
 built. The one thing that could **not** be verified end-to-end in that
 environment is a live call to Yahoo Finance itself (the network there
@@ -151,6 +181,19 @@ instead verified by mocking `yfinance.Ticker` directly (see
 actually run `streamlit run app.py` yourself with a live internet
 connection and confirm real prices load** - that's the one piece that
 genuinely needs a human to watch it work once.
+
+## Submission checklist (due Dec 6, 2026 - no late submissions)
+
+**Part 1 - email (one per group)**
+- [ ] Put team member names in `TEST_CASES.md` / slides.
+- [ ] `pytest -v` shows 36 passed; run the 10 manual steps in `TEST_CASES.md` live and fill in its results log.
+- [ ] Zip the project folder (without `.venv/`, `__pycache__/`, `.pytest_cache/`).
+- [ ] Email the zip to the instructor; subject line = group name + member names.
+
+**Part 2 - video (~20 min)**
+- [ ] Part A (<= 5 min): 5 slides - team members, architecture, features, extra features, challenges.
+- [ ] Part B (<= 15 min): demo walking through the 10 test cases (see `DEMO_SCRIPT.md`).
+- [ ] Record on a weekday during U.S. market hours so the live value visibly updates.
 
 ## Important disclaimer
 
