@@ -11,8 +11,13 @@ sources (e.g. to Alpha Vantage or Finnhub) instead of yfinance.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from datetime import datetime
+
+# yfinance warns every time its optional cookie request to fc.yahoo.com
+# fails. Prices still load without it, so hide those warnings.
+logging.getLogger("yfinance").setLevel(logging.ERROR)
 
 
 class MarketDataError(Exception):

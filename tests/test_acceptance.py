@@ -31,7 +31,7 @@ def run_app(monkeypatch, provider, amount=None, strategies=None):
     if amount is not None:
         at.number_input[0].set_value(amount)
     if strategies is not None:
-        at.multiselect[0].set_value(strategies)
+        at.button_group[0].set_value(strategies)
     at.button[0].click().run()
     assert not at.exception, at.exception
     return at
@@ -65,8 +65,11 @@ def test_tc01_minimum_investment_is_enforced(monkeypatch):
 def test_tc02_strategy_count_is_enforced(monkeypatch):
     at = run_app(monkeypatch, full_fake_provider(), amount=10000, strategies=[])
     assert [e.value for e in at.error] == ["Select at least one investment strategy."]
-    # The UI caps the picker at 2; the engine also rejects 3 and duplicates.
-    assert at.multiselect[0].max_selections == 2
+    at = run_app(monkeypatch, full_fake_provider(), amount=10000,
+                 strategies=["Index Investing", "Growth Investing", "Value Investing"])
+    assert [e.value for e in at.error] == ["Select at most 2 investment strategies."]
+    assert not at.subheader
+    # The engine also rejects 3 and duplicates directly.
     with pytest.raises(AllocationError, match="at most 2"):
         allocate(10000, [Strategy.INDEX, Strategy.GROWTH, Strategy.VALUE])
     with pytest.raises(AllocationError, match="two different"):
@@ -80,7 +83,7 @@ def test_tc03_single_strategy_index_9000(monkeypatch):
     assert list(sel["Ticker"]) == ["VTI", "IXUS", "ILTB"]
     assert list(sel["Dollars allocated"]) == [3000.0, 3000.0, 3000.0]
     assert list(sel["% of total"]) == [33.33, 33.33, 33.33]
-    holdings = table(at, "Ticker", "Shares")
+    holdings = table(at, "Ticker", "Suggested by")
     assert list(holdings["Shares"]) == [30.0, 30.0, 30.0]  # $3,000 / $100
 
 
@@ -89,7 +92,7 @@ def test_tc04_two_strategies_split_50_50(monkeypatch):
     at = run_app(monkeypatch, full_fake_provider(), amount=10000, strategies=["Growth Investing", "Value Investing"])
     assert metric(at, "Growth Investing").value == "$5,000.00"
     assert metric(at, "Value Investing").value == "$5,000.00"
-    holdings = table(at, "Ticker", "Shares").set_index("Ticker")
+    holdings = table(at, "Ticker", "Suggested by").set_index("Ticker")
     for t in ["NVDA", "AMZN", "VUG", "TSLA"]:
         assert holdings.loc[t, "Dollars invested"] == 1250.0
     for t in ["BRK-B", "JPM", "VTV"]:
@@ -101,7 +104,7 @@ def test_tc04_two_strategies_split_50_50(monkeypatch):
 def test_tc05_overlapping_ticker_is_consolidated(monkeypatch):
     provider = CountingProvider(full_fake_provider())
     at = run_app(monkeypatch, provider, amount=10000, strategies=["Ethical Investing", "Quality Investing"])
-    holdings = table(at, "Ticker", "Shares").set_index("Ticker")
+    holdings = table(at, "Ticker", "Suggested by").set_index("Ticker")
     assert len(holdings) == 7  # 4 + 4 tickers, MSFT counted once
     assert holdings.loc["MSFT", "Dollars invested"] == 2500.0
     assert holdings.loc["MSFT", "% of portfolio"] == 25.0
@@ -133,7 +136,7 @@ def test_tc07_current_value_reflects_live_prices(monkeypatch):
     next(b for b in at.button if b.label == "Refresh now").click().run()
     assert not at.exception
     assert metric(at, "Current value").value == "$10,500.00"
-    assert metric(at, "Change since purchase").value == "$500.00"
+    assert metric(at, "Change since purchase").value == "+$500.00"
     assert metric(at, "Amount invested").value == "$10,000.00"  # purchase is not redone
 
 
@@ -186,7 +189,7 @@ def test_tc09_live_data_failure_is_handled_gracefully(monkeypatch):
 def test_tc10_large_amount_precision_and_csv_export(monkeypatch):
     amount = 1_234_567.89
     at = run_app(monkeypatch, full_fake_provider(), amount=amount, strategies=["Growth Investing", "Quality Investing"])
-    holdings = table(at, "Ticker", "Shares")
+    holdings = table(at, "Ticker", "Suggested by")
     assert len(holdings) == 8  # Growth and Quality don't overlap
     assert holdings["Dollars invested"].sum() == pytest.approx(amount, abs=0.05)
     assert holdings["% of portfolio"].sum() == pytest.approx(100, abs=0.05)

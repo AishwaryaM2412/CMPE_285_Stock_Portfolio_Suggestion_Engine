@@ -48,7 +48,7 @@ streamlit run app.py
 This opens a browser tab (usually `http://localhost:8501`). In the form:
 
 1. Enter a dollar amount to invest (minimum **$5,000**).
-2. Pick 1 or 2 investment strategies from the dropdown.
+2. Click 1 or 2 investing styles (Ethical, Growth, Index, Quality, Value).
 3. Click **Generate Portfolio**.
 
 If Yahoo Finance is unreachable (e.g. for a recorded demo backup), start
@@ -57,20 +57,21 @@ yellow DEMO MODE banner makes clear the prices are not real.
 
 ## Step 4 - Where to see the results
 
-Everything renders on the same page, in this order:
+After you click **Generate Portfolio**, the page shows:
 
-1. **Stocks / ETFs selected for your strategy** - one table per chosen
-   strategy: ticker, name, why it fits the strategy, dollars and % of total.
-2. **How your money is divided** - the per-strategy split (50/50 for two
-   strategies), then one row per ticker (duplicates merged - see Decision
-   #3) with % of portfolio, purchase price, share count, and a bar chart.
-3. **Current portfolio value (live)** - amount invested, current value and
-   gain/loss, plus a per-ticker live price table. Re-fetched from Yahoo
-   Finance automatically (every 10 s by default; 5/10/30/60 s or Off in the
-   sidebar) with an "as of HH:MM:SS" timestamp and a **Refresh now** button.
-4. **5-day portfolio value history** - line chart plus table (with daily
-   $ and % change) of what this exact portfolio was worth at the close of
-   each of the last 5 trading days (see Decision #5).
+- **Your $X portfolio** - a one-line summary (styles chosen, number of holdings, split rule).
+- **Live value** box - amount invested, current value and gain/loss, in plain
+  English too. Re-fetched from Yahoo Finance automatically (every 10 s by
+  default; 5/10/30/60 s or Off in the sidebar), with an "as of HH:MM:SS"
+  timestamp, a **Refresh now** button, and a per-ticker live price table.
+- Three tabs:
+  1. **Your picks** - a card per stock/ETF for each chosen style: ticker,
+     name, why it fits, dollars and % of your money (table view in an expander).
+  2. **How your money is split** - donut chart, the per-style split (50/50
+     for two styles), a note when one stock is picked by both styles (merged
+     - see Decision #3), and the full holdings table with shares and purchase price.
+  3. **Last 5 trading days** - a summary of the 5-day move, a line chart and
+     a table with daily $/% change (see Decision #5).
 
 Download buttons at the bottom export the holdings table and the 5-day
 history as CSV. Results stay on screen across refreshes and downloads.
@@ -79,6 +80,7 @@ history as CSV. Results stay on screen across refreshes and downloads.
 
 ```
 app.py                          - Streamlit UI (thin: wires input -> engine -> display)
+.streamlit/config.toml          - theme colour and server settings
 portfolio_engine/
   strategies.py                 - the 5 strategies -> stock/ETF mapping (Decision #2)
   allocator.py                  - money-division logic (Decision #3)
