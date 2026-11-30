@@ -35,3 +35,35 @@ def five_sequential_trading_days(start: str = "2026-11-16") -> list[str]:
     """Helper: 5 consecutive calendar-day ISO date strings, for building fake histories in tests."""
     base = datetime.fromisoformat(start)
     return [(base + timedelta(days=i)).date().isoformat() for i in range(5)]
+
+
+def full_fake_provider(price_multiplier: float = 1.0):
+    """
+    A fake provider that knows EVERY ticker in strategies.py: current price
+    = $100 x price_multiplier, history = 5 weekdays (Mon 2026-11-16 ..
+    Fri 2026-11-20) closing at 96, 97, 98, 99, 100. Used by the UI-level
+    acceptance tests, which drive the real app.py with this injected.
+    """
+    from portfolio_engine.strategies import STRATEGY_INSTRUMENTS
+
+    tickers = {i.ticker for instruments in STRATEGY_INSTRUMENTS.values() for i in instruments}
+    dates = five_sequential_trading_days("2026-11-16")
+    return FakeMarketDataProvider(
+        prices={t: 100.0 * price_multiplier for t in tickers},
+        histories={t: list(zip(dates, [96.0, 97.0, 98.0, 99.0, 100.0])) for t in tickers},
+    )
+
+
+class CountingProvider:
+    """Wraps another provider and counts get_current_price calls per ticker."""
+
+    def __init__(self, inner):
+        self.inner = inner
+        self.calls: dict[str, int] = {}
+
+    def get_current_price(self, ticker):
+        self.calls[ticker] = self.calls.get(ticker, 0) + 1
+        return self.inner.get_current_price(ticker)
+
+    def get_recent_history(self, ticker, trading_days=5):
+        return self.inner.get_recent_history(ticker, trading_days)

@@ -73,6 +73,20 @@ STRATEGY_INSTRUMENTS: dict[Strategy, list[Instrument]] = {
 }
 
 
+STRATEGY_DESCRIPTIONS: dict[Strategy, str] = {
+    Strategy.ETHICAL: "Invest in companies with strong environmental, social and governance (ESG) practices.",
+    Strategy.GROWTH: "Invest in companies whose revenue and earnings are growing faster than the market.",
+    Strategy.INDEX: "Passively track broad markets (U.S. stocks, international stocks, bonds) at low cost.",
+    Strategy.QUALITY: "Invest in profitable companies with stable earnings, strong balance sheets and low debt.",
+    Strategy.VALUE: "Invest in companies that look cheap relative to their earnings or assets.",
+}
+
+
+def describe(strategy: Strategy) -> str:
+    """One-sentence plain-English description of a strategy, shown in the UI."""
+    return STRATEGY_DESCRIPTIONS[strategy]
+
+
 def instruments_for(strategy: Strategy) -> list[Instrument]:
     """Returns the instrument list for a strategy, in the order defined above."""
     return STRATEGY_INSTRUMENTS[strategy]

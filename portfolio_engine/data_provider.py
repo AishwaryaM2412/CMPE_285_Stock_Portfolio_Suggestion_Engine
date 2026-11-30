@@ -4,7 +4,7 @@ Live market data access, isolated behind one small interface.
 Everything else in this project (the allocator, the portfolio valuator, the
 UI) depends only on MarketDataProvider's two methods - never on yfinance
 directly. That's deliberate: it's what lets the whole test suite run fully
-offline and deterministically (tests/conftest.py substitutes a fake
+offline and deterministically (tests/fakes.py supplies a fake
 provider), and it's the one place you'd touch if you ever swapped data
 sources (e.g. to Alpha Vantage or Finnhub) instead of yfinance.
 """
@@ -60,10 +60,10 @@ class MarketDataProvider:
 
         try:
             yf_ticker = yf.Ticker(ticker)
-            # Ask for a slightly wider window than needed - yfinance's "5d"
-            # period sometimes returns fewer rows around holidays - then
-            # take the last N rows actually returned.
-            history = yf_ticker.history(period="2wk")
+            # Ask for a wider window than needed - yfinance's "5d" period
+            # sometimes returns fewer rows around holidays - then take the
+            # last N rows actually returned.
+            history = yf_ticker.history(period="1mo")
             if history.empty:
                 raise MarketDataError(f"No historical data returned for ticker '{ticker}'.")
             history = history.tail(trading_days)
@@ -75,3 +75,35 @@ class MarketDataProvider:
             raise
         except Exception as exc:
             raise MarketDataError(f"Failed to fetch history for '{ticker}': {exc}") from exc
+
+
+class DemoMarketDataProvider:
+    """
+    OFFLINE DEMO ONLY - simulated prices, never real market data.
+
+    Used only when the app is started with PORTFOLIO_DEMO_MODE=1 (e.g. as a
+    backup for a recorded demo if Yahoo Finance is unreachable). Prices are
+    a deterministic base per ticker plus a small time-based wiggle, so the
+    live-refresh behaviour is still visible. The UI shows a prominent
+    warning banner whenever this provider is active.
+    """
+
+    def _base(self, ticker: str) -> float:
+        return 50.0 + (sum(ord(c) * (i + 1) for i, c in enumerate(ticker)) % 400)
+
+    def get_current_price(self, ticker: str) -> float:
+        import math
+        import time
+
+        t = time.time()
+        return round(self._base(ticker) * (1 + 0.004 * math.sin(t / 7 + len(ticker))), 4)
+
+    def get_recent_history(self, ticker: str, trading_days: int = 5) -> list[PricePoint]:
+        import pandas as pd
+
+        days = pd.bdate_range(end=pd.Timestamp.today().normalize(), periods=trading_days)
+        base = self._base(ticker)
+        return [
+            PricePoint(date=d.to_pydatetime(), close=round(base * (1 + 0.01 * ((i * 7 + len(ticker)) % 5 - 2)), 4))
+            for i, d in enumerate(days)
+        ]
