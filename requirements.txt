@@ -1,0 +1,6 @@
+streamlit>=1.60
+yfinance>=1.8
+pandas>=2.0
+
+# dev/test only
+pytest>=8.0
