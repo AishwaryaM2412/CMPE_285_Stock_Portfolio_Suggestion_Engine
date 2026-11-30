@@ -14,48 +14,165 @@ the resulting portfolio.
 > not a recommendation to actually buy anything. See "Important
 > disclaimer" at the bottom.
 
-## Prerequisites
+## How to run the application
 
-- Python 3.10+
-- Internet access (for live price lookups via Yahoo Finance)
+Steps 1–3 are done once per computer. After that, steps 4–6 are all
+you need each time.
 
-## Step 1 - Install dependencies
+### Prerequisites
+
+- **Python 3.10 or newer.** Check with:
+  ```bash
+  python3 --version        # Windows: py --version
+  ```
+  If it shows 3.9 or lower (the version macOS ships with), install a newer
+  Python from https://www.python.org/downloads/ (or `brew install python@3.12`),
+  then open a new terminal window.
+- **Git** (only for step 1). Check with `git --version`.
+- **Internet access**, for live prices from Yahoo Finance. The tests don't need it.
+
+### Step 1 - Get the code
+
+Either clone the repository:
+
+```bash
+git clone https://github.com/AishwaryaM2412/CMPE_285_Stock_Portfolio_Suggestion_Engine.git
+cd CMPE_285_Stock_Portfolio_Suggestion_Engine
+```
+
+To run the latest work before it is merged into `main`, switch to the branch:
+
+```bash
+git checkout Aishwarya
+```
+
+Or, if you received a zip, unzip it and go into the folder:
+
+```bash
+cd path/to/stock-portfolio-engine
+```
+
+Every command below is run **from this project folder**, the one that
+contains `app.py`.
+
+### Step 2 - Create a virtual environment
+
+This gives the project its own Python and `pip`, separate from the rest of
+your computer.
+
+macOS / Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Windows (PowerShell):
+
+```powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+Windows (Command Prompt):
+
+```bat
+py -m venv .venv
+.venv\Scripts\activate.bat
+```
+
+Your prompt now starts with `(.venv)`. The `.venv` folder is listed in
+`.gitignore`, so it is never committed.
+
+### Step 3 - Install the dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Step 2 - Run the tests
+This installs Streamlit (the web UI), yfinance (Yahoo Finance prices),
+pandas, and pytest.
+
+### Step 4 - Activate the environment (every new terminal window)
+
+macOS / Linux:
 
 ```bash
-pytest
+cd path/to/stock-portfolio-engine
+source .venv/bin/activate
 ```
 
-You should see 36 tests pass. `tests/test_acceptance.py` contains the 10
-graded test cases from `TEST_CASES.md` (TC-01..TC-10), and drives the real
-`app.py` through Streamlit's `AppTest` harness. The test suite runs **fully
-offline** - all network-dependent code (`portfolio_engine/data_provider.py`)
-is tested against a fake/mocked data source, never against the real internet. This
-was deliberate: it means the test suite's pass/fail result never depends on
-Yahoo Finance being up, rate limits, or market hours.
+Windows: `cd path\to\stock-portfolio-engine`, then `.venv\Scripts\Activate.ps1`
+(PowerShell) or `.venv\Scripts\activate.bat` (Command Prompt).
 
-## Step 3 - Run the app
+If the path contains spaces or an apostrophe, put it in double quotes, for example:
+`cd "/Users/me/Desktop/Masters'/Fall 2026/CMPE_285/Project/stock-portfolio-engine"`.
+
+### Step 5 - Run the tests
+
+```bash
+pytest -v
+```
+
+Expected result: **36 passed**. To run only the 10 graded test cases:
+
+```bash
+pytest -v tests/test_acceptance.py
+```
+
+`tests/test_acceptance.py` contains the 10 graded test cases from
+`TEST_CASES.md` (TC-01..TC-10), and drives the real `app.py` through
+Streamlit's `AppTest` harness. The test suite runs **fully offline**: all
+network-dependent code (`portfolio_engine/data_provider.py`) is tested
+against a fake/mocked data source, never against the real internet. So the
+result never depends on Yahoo Finance being up, rate limits, or market hours.
+
+### Step 6 - Run the app
 
 ```bash
 streamlit run app.py
 ```
 
-This opens a browser tab (usually `http://localhost:8501`). In the form:
+Open **http://localhost:8501** in your browser. (`.streamlit/config.toml`
+runs Streamlit in headless mode, so it doesn't open a tab by itself.)
+
+In the app:
 
 1. Enter a dollar amount to invest (minimum **$5,000**).
 2. Click 1 or 2 investing styles (Ethical, Growth, Index, Quality, Value).
 3. Click **Generate Portfolio**.
 
-If Yahoo Finance is unreachable (e.g. for a recorded demo backup), start
-with simulated prices: `PORTFOLIO_DEMO_MODE=1 streamlit run app.py`. A
-yellow DEMO MODE banner makes clear the prices are not real.
+To stop the app, press `Ctrl+C` in the terminal.
 
-## Step 4 - Where to see the results
+Prices only move while the U.S. market is open (9:30am–4pm ET, Mon–Fri).
+At other times the app shows the last closing price, so the "Change since
+purchase" stays at $0.00. That is expected.
+
+**Backup: demo mode.** If Yahoo Finance can't be reached, start the app with
+simulated prices. A yellow DEMO MODE banner shows the prices are not real.
+
+```bash
+PORTFOLIO_DEMO_MODE=1 streamlit run app.py          # macOS / Linux
+```
+
+```powershell
+$env:PORTFOLIO_DEMO_MODE=1; streamlit run app.py    # Windows PowerShell
+```
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `zsh: command not found: pip` | The virtual environment isn't active. Run step 4 (or step 2 if `.venv` doesn't exist yet). Without it, use `python3 -m pip`. |
+| `command not found: streamlit` or `pytest` | Same: activate the environment (step 4). |
+| Install fails, or Streamlit says your Python is too old | Check `python3 --version` is 3.10+. Delete the `.venv` folder and redo steps 2–3 with the newer Python (e.g. `python3.12 -m venv .venv`). |
+| Browser says "This site can't be reached" | The app isn't running, or it is still starting. Check the terminal shows `Local URL: http://localhost:8501`, then reload. |
+| Terminal asks for an `Email:` | Streamlit's first-run prompt. Press Enter to skip it. |
+| `Port 8501 is already in use` | Another copy is running. Stop it with `Ctrl+C`, or run `streamlit run app.py --server.port 8502` and open http://localhost:8502. |
+| Red "Couldn't fetch live market data" | Check your internet connection and try again. Yahoo may also be rate-limiting; wait a minute. If you need to keep going, use demo mode. |
+| `pytest` shows 22 tests instead of 36 | You have an old copy of the project. Make sure `TEST_CASES.md` and `tests/test_acceptance.py` exist. |
+
+## Where to see the results
 
 After you click **Generate Portfolio**, the page shows:
 
