@@ -1,5 +1,5 @@
 """
-Automated versions of the 10 graded test cases in TEST_CASES.md.
+Automated versions of the 10 end-to-end test cases in TEST_CASES.md.
 
 Each test is named test_tcNN_... to match TC-NN in that document. The
 UI-level ones drive the REAL app.py through Streamlit's AppTest harness,

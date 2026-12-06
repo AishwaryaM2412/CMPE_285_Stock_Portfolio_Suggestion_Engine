@@ -2,7 +2,7 @@
 
 **CMPE 285 term project. Team:** Aishwarya Madhave, Vineet Kumar, Nikhil Hiro Ghind
 
-Ten test cases for grading. Each one has:
+Ten end-to-end test cases that show everything the app does. Each one has:
 
 - the **steps** to perform in the running app,
 - the **expected result**,
@@ -15,7 +15,7 @@ The automated tests are in `tests/test_acceptance.py`. Each one is named after i
 ## Setup instructions (do once)
 
 1. Install **Python 3.10 or newer** (we tested on 3.12; very new releases may not have every package yet). Check with `python --version`.
-2. Unzip the submission and open a terminal in the `CMPE_285_Stock_Portfolio_Suggestion_Engine` folder (the one containing `app.py`).
+2. Open a terminal in the `CMPE_285_Stock_Portfolio_Suggestion_Engine` folder (the one containing `app.py`).
 3. *(Recommended)* Create a virtual environment:
    ```bash
    python -m venv .venv
@@ -29,7 +29,7 @@ The automated tests are in `tests/test_acceptance.py`. Each one is named after i
    ```bash
    pytest -v
    ```
-   Expected: **36 passed**. To run only the 10 graded cases: `pytest -v tests/test_acceptance.py`.
+   Expected: **36 passed**. To run only the 10 test cases: `pytest -v tests/test_acceptance.py`.
 6. **Start the app.** Internet access is needed for live Yahoo Finance prices.
    ```bash
    streamlit run app.py

@@ -1,7 +1,8 @@
 # Stock Portfolio Suggestion Engine
 
-**CMPE 285 term project, San José State University**
-**Team:** Aishwarya Madhave, Vineet Kumar, Nikhil Hiro Ghind
+### Team members: Aishwarya Madhave, Vineet Kumar, Nikhil Hiro Ghind
+
+CMPE 285 term project, San José State University
 
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
@@ -15,7 +16,7 @@ and charts what the same portfolio was worth over the last 5 trading days.
 
 ![The portfolio view: live value, 5-day line and holdings](docs/screenshots/03-portfolio.jpg)
 
-| For graders | Where |
+| Quick links | Where |
 |---|---|
 | The 10 test cases, with setup steps | [`TEST_CASES.md`](TEST_CASES.md) |
 | Run everything in 3 commands | [Quick start](#quick-start) |
@@ -94,8 +95,7 @@ Every item in the assignment, how it is met, and the test case that proves it.
 | Output: current value, up to the second, via the internet | Live Yahoo Finance prices, auto-refresh every 5 to 60 s, timestamp to the second, Refresh now | `portfolio.value_portfolio`, `data_provider.py` | TC-07 |
 | Output: weekly trend, 5 days of portfolio value history | Line chart, summary and table over the last 5 trading days | `portfolio.five_day_trend` | TC-08 |
 | Decisions: UI, mapping, money split, history display, extras | Documented below, with the reasoning | [Design decisions](#design-decisions) | - |
-| Part 1: ten detailed test cases with setup instructions | 10 test cases with steps and expected results, each also automated | `TEST_CASES.md`, `tests/test_acceptance.py` | TC-01 to TC-10 |
-| Part 2: 5 slides plus a demo of the ten test cases | 5-slide deck with speaker notes (submitted with the video); minute-by-minute demo script | `DEMO_SCRIPT.md` | - |
+| Ten detailed test cases with setup instructions | 10 test cases with steps and expected results, each also automated | `TEST_CASES.md`, `tests/test_acceptance.py` | TC-01 to TC-10 |
 
 ---
 
@@ -191,7 +191,7 @@ see the last close.
   auto-refresh fails, the last good prices stay on screen with a warning
 - Offline demo mode (`PORTFOLIO_DEMO_MODE=1`) as a backup for presentations
 - Responsive layout that works on a phone
-- 36 automated tests, including the 10 graded test cases run against the real UI
+- 36 automated tests, including the 10 end-to-end test cases run against the real UI
 
 ---
 
@@ -199,7 +199,7 @@ see the last close.
 
 ```bash
 pytest -v                          # all 36 tests (about 5 seconds, no internet needed)
-pytest -v tests/test_acceptance.py # only the 10 graded test cases
+pytest -v tests/test_acceptance.py # only the 10 end-to-end test cases
 ```
 
 | File | What it checks | Tests |
@@ -230,7 +230,7 @@ Commits were merged into `main` through pull requests.
 |---|---|---|---|
 | **Aishwarya Madhave** | Portfolio engine | Researched the five investing styles and chose the tickers and rationales (`strategies.py`); the money-division rule and input validation (`allocator.py`); merging duplicate tickers, live valuation and the 5-day trend definition (`portfolio.py`); repository setup and PR reviews | 33.3% |
 | **Vineet Kumar** | User interface and live data | Streamlit app and the dark brokerage-style design (`app.py`, `.streamlit/config.toml`); live auto-refresh, Refresh now and stale-price handling; the Yahoo Finance data provider and offline demo mode (`data_provider.py`); charts, sparklines and CSV export | 33.3% |
-| **Nikhil Hiro Ghind** | Testing, documentation and presentation | The 36-test suite with offline fakes and UI-level acceptance tests (`tests/`); the 10 graded test cases and setup guide (`TEST_CASES.md`); README and screenshots; slides with speaker notes and the demo script (`docs/`, `DEMO_SCRIPT.md`) | 33.3% |
+| **Nikhil Hiro Ghind** | Testing, documentation and presentation | The 36-test suite with offline fakes and UI-level acceptance tests (`tests/`); the 10 end-to-end test cases and setup guide (`TEST_CASES.md`); README and screenshots; the project presentation | 33.3% |
 
 ---
 
@@ -251,22 +251,8 @@ tests/
 docs/
   screenshots/                 Images used in this README
 scripts/take_screenshots.py    Regenerates the screenshots (dev tool)
-TEST_CASES.md                  The 10 graded test cases with setup instructions
-DEMO_SCRIPT.md                 Minute-by-minute plan for the video demo (Part B)
+TEST_CASES.md                  The 10 end-to-end test cases with setup instructions
 ```
-
----
-
-## Submission checklist (due Dec 6, 2026)
-
-**Part 1: email (one per group)**
-- [x] `pytest -v` shows **36 passed**, and all 10 test cases also pass when run by hand (results log at the end of `TEST_CASES.md`).
-- [x] Zip the project folder without `.venv/`, `__pycache__/`, `.pytest_cache/` and `.git/`.
-- [ ] Email it with the group name and member names in the subject, and the 10 test cases in the body.
-
-**Part 2: video (about 20 minutes)**
-- [ ] Part A (5 min or less): the 5 slides (team, architecture, features, extra features, challenges).
-- [ ] Part B (15 min or less): demo of the 10 test cases, following `DEMO_SCRIPT.md`.
 
 ---
 

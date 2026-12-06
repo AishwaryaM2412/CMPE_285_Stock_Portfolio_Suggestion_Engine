@@ -7,8 +7,9 @@ venv/
 .DS_Store
 .streamlit/secrets.toml
 
-# Submission materials are sent separately (email, slides, zip), never committed
+# Presentation and hand-in files live outside the repository
 submission/
+DEMO_SCRIPT.md
 *.pptx
 *.key
 *.zip
