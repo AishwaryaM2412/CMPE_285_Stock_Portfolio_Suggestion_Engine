@@ -2,11 +2,13 @@
 
 **CMPE 285 term project, San José State University**
 
-| Team member | Area |
-|---|---|
-| **Aishwarya Madhave** | Portfolio engine |
-| **Vineet Kumar** | User interface and live data |
-| **Nikhil Hiro Ghind** | Testing, documentation and presentation |
+| Team member | Area | Key technical work |
+|---|---|---|
+| **Aishwarya Madhave** | Portfolio engine | Strategy → ticker model, two-level equal-weight allocator, duplicate-ticker consolidation, parallel price fetching, 5-day trend over common trading dates |
+| **Vineet Kumar** | User interface and live data | yfinance data provider with fallbacks and error wrapping, offline demo provider, Streamlit fragment live refresh, dark brokerage UI, Altair charts, SVG sparklines, CSV export |
+| **Nikhil Hiro Ghind** | Testing, documentation and presentation | 36-test pytest suite with offline fakes, UI-level `AppTest` acceptance tests, mocked-yfinance tests, live end-to-end runs, test cases, README and presentation |
+
+Full breakdown: [Team and contributions](#team-and-contributions).
 
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
@@ -227,14 +229,85 @@ We also verified the app against live data on Dec 5, 2026:
 
 ## Team and contributions
 
-We split the work by area. Each member owned one layer end to end and reviewed the others.
-Commits were merged into `main` through pull requests.
+We split the work by area, about a third each. Each member owned one layer end to end and
+reviewed the others' changes.
 
-| Member | Area | Main contributions | Share |
-|---|---|---|---|
-| **Aishwarya Madhave** | Portfolio engine | Researched the five investing styles and chose the tickers and rationales (`strategies.py`); the money-division rule and input validation (`allocator.py`); merging duplicate tickers, live valuation and the 5-day trend definition (`portfolio.py`); repository setup and PR reviews | 33.3% |
-| **Vineet Kumar** | User interface and live data | Streamlit app and the dark brokerage-style design (`app.py`, `.streamlit/config.toml`); live auto-refresh, Refresh now and stale-price handling; the Yahoo Finance data provider and offline demo mode (`data_provider.py`); charts, sparklines and CSV export | 33.3% |
-| **Nikhil Hiro Ghind** | Testing, documentation and presentation | The 36-test suite with offline fakes and UI-level acceptance tests (`tests/`); the 10 end-to-end test cases and setup guide (`TEST_CASES.md`); README and screenshots; the project presentation | 33.3% |
+### Aishwarya Madhave: portfolio engine (`portfolio_engine/strategies.py`, `allocator.py`, `portfolio.py`)
+
+- **Investing research and the strategy model.** Researched the five investing styles and chose
+  3–4 real tickers for each, 17 unique in all, with a one-line rationale per pick. Modelled them
+  as a `Strategy` string `Enum` and a frozen `Instrument` dataclass in a single
+  `STRATEGY_INSTRUMENTS` mapping, so changing a style's holdings touches one file only.
+- **Input validation.** `validate_input` enforces the $5,000 minimum, one or two styles, and no
+  repeated style. Each failure raises an `AllocationError` whose message the UI shows as is.
+- **Money-division algorithm.** `allocate` applies equal weight at two levels:
+  `amount / number of styles / number of tickers in that style`. It keeps full floating-point
+  precision and rounds only for display, so rounding errors don't build up in the share counts.
+  A ticker picked by two styles stays as two line items here, so each style's reasoning is kept.
+- **Buying and consolidation.** `build_portfolio` collects the unique tickers
+  (`dict.fromkeys`) and fetches each price exactly once, in parallel, with a `ThreadPoolExecutor`
+  of up to 8 workers (`fetch_prices`). It merges duplicate tickers into one `Holding`
+  (shares = Σ dollars ÷ price, one purchase price), records which styles suggested it, and
+  rejects non-positive prices.
+- **Live valuation.** `value_portfolio` re-prices the same share counts into a timestamped
+  `Valuation`. Current value and gain/loss are computed properties of immutable dataclasses.
+- **5-day trend.** `recent_closes` fetches each holding's history in parallel with 5 extra days
+  of lookback, intersects the trading dates across all holdings so a gap in one ticker can't
+  show up as a fake drop, and keeps the last 5. `five_day_trend` sums shares × close for each of
+  those dates. `RecentCloses.series()` reuses the same prices for the per-holding sparklines,
+  with no second network call.
+
+### Vineet Kumar: user interface and live data (`app.py`, `.streamlit/config.toml`, `portfolio_engine/data_provider.py`)
+
+- **Yahoo Finance provider.** `MarketDataProvider` wraps `yfinance`:
+  - It reads `fast_info["lastPrice"]` and falls back to the last close of a 5-day history when
+    that is empty.
+  - Daily history comes from a 1-month window trimmed with `.tail(n)`, so holidays never leave
+    fewer than 5 days.
+  - Any library or network exception is wrapped in a single `MarketDataError`, and yfinance's
+    noisy cookie warnings are silenced.
+- **Offline demo provider.** `DemoMarketDataProvider` gives each ticker a deterministic base
+  price plus a small time-based sine wave, so live updates are visible, and builds weekday-only
+  history with `pd.bdate_range`. It is switched on by `PORTFOLIO_DEMO_MODE=1` and always shows a
+  warning banner.
+- **Live refresh without buying again.** The valuation is a Streamlit fragment
+  (`st.fragment(run_every=...)`) that re-runs only that section every 5, 10, 30 or 60 seconds,
+  or never. The generated portfolio lives in `st.session_state`, so refreshes, downloads and
+  setting changes never lose it. If a refresh fails, the last good `Valuation` stays on screen
+  with a warning instead of an error.
+- **Brokerage-style interface.**
+  - Dark theme set up in `config.toml`: palette, Instrument Sans loaded from Google Fonts, and
+    radii.
+  - Targeted CSS injected with `st.html` and keyed containers (`st.container(key="hero")`).
+  - A layered Altair chart: line, points and a dashed cost-basis rule at the amount invested.
+  - An allocation donut.
+  - Per-holding sparklines drawn as SVG and embedded as base64 data URIs, because `st.html`
+    strips raw `<svg>`.
+  - Price pills that turn green or orange with gain or loss, a mobile breakpoint, and CSV export
+    through Streamlit download buttons.
+
+### Nikhil Hiro Ghind: testing, documentation and presentation (`tests/`, `TEST_CASES.md`, `README.md`, `scripts/`)
+
+- **Offline test design.** `tests/fakes.py` provides `FakeMarketDataProvider`, which has the same
+  two methods as the real provider, with fixed prices and histories. `CountingProvider` counts
+  calls, to prove a shared ticker's price is fetched only once. `scale_prices` and `go_offline`
+  simulate market moves and outages, so all 36 tests run in about 5 seconds with no network.
+- **UI-level acceptance tests.** `tests/test_acceptance.py` drives the real `app.py` through
+  Streamlit's `AppTest` harness, with the provider swapped in by `monkeypatch`. It covers all 10
+  test cases, including a parametrized test over every style. The live-refresh tests change
+  prices on the provider the app already holds, because **Refresh now** re-runs only the fragment.
+- **Testing the real provider.** `tests/test_data_provider.py` replaces `yfinance.Ticker` with a
+  stub, so the real provider's fast-info fallback, empty-history and error-wrapping paths are
+  tested without the internet. Unit tests cover the allocator, the portfolio maths and the
+  strategy rules.
+- **Live end-to-end verification.** Ran all 10 test cases by hand against live Yahoo Finance
+  data in Chrome, including cutting the app's internet mid-session for the failure case. Live-
+  checked all 17 tickers and all 15 possible style combinations.
+  `scripts/take_screenshots.py` (Playwright with the installed Chrome) regenerates the README
+  screenshots.
+- **Documentation and presentation.** `TEST_CASES.md` (setup steps, the 10 test cases with
+  expected results, the results log), this README (requirements coverage, Mermaid architecture
+  diagram, design decisions), and the project slides with speaker notes.
 
 ---
 
