@@ -1,8 +1,12 @@
 # Stock Portfolio Suggestion Engine
 
-### Team members: Aishwarya Madhave, Vineet Kumar, Nikhil Hiro Ghind
+**CMPE 285 term project, San José State University**
 
-CMPE 285 term project, San José State University
+| Team member | Area |
+|---|---|
+| **Aishwarya Madhave** | Portfolio engine |
+| **Vineet Kumar** | User interface and live data |
+| **Nikhil Hiro Ghind** | Testing, documentation and presentation |
 
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
