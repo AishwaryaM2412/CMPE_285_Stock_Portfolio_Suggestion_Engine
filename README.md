@@ -260,8 +260,8 @@ DEMO_SCRIPT.md                 Minute-by-minute plan for the video demo (Part B)
 ## Submission checklist (due Dec 6, 2026)
 
 **Part 1: email (one per group)**
-- [ ] `pytest -v` shows **36 passed**; fill in the results log at the end of `TEST_CASES.md`.
-- [ ] Zip the project folder without `.venv/`, `__pycache__/`, `.pytest_cache/` and `.git/`.
+- [x] `pytest -v` shows **36 passed**, and all 10 test cases also pass when run by hand (results log at the end of `TEST_CASES.md`).
+- [x] Zip the project folder without `.venv/`, `__pycache__/`, `.pytest_cache/` and `.git/`.
 - [ ] Email it with the group name and member names in the subject, and the 10 test cases in the body.
 
 **Part 2: video (about 20 minutes)**

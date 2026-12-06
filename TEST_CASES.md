@@ -135,17 +135,23 @@ The automated tests are in `tests/test_acceptance.py`. Each one is named after i
 
 ---
 
-## Results log (fill in before submitting)
+## Results log
 
 | TC | Automated (`pytest`) | Manual run – date / tester | Pass? |
 |---|---|---|---|
-| 01 | PASS (Dec 5, 2026) | | |
-| 02 | PASS (Dec 5, 2026) | | |
-| 03 | PASS (Dec 5, 2026) | | |
-| 04 | PASS (Dec 5, 2026) | | |
-| 05 | PASS (Dec 5, 2026) | | |
-| 06 | PASS (Dec 5, 2026) | | |
-| 07 | PASS (Dec 5, 2026) | | |
-| 08 | PASS (Dec 5, 2026) | | |
-| 09 | PASS (Dec 5, 2026) | | |
-| 10 | PASS (Dec 5, 2026) | | |
+| 01 | PASS (Dec 5, 2026) | Dec 5, 2026 / Vineet Kumar | PASS |
+| 02 | PASS (Dec 5, 2026) | Dec 5, 2026 / Vineet Kumar | PASS |
+| 03 | PASS (Dec 5, 2026) | Dec 5, 2026 / Vineet Kumar | PASS |
+| 04 | PASS (Dec 5, 2026) | Dec 5, 2026 / Vineet Kumar | PASS |
+| 05 | PASS (Dec 5, 2026) | Dec 5, 2026 / Vineet Kumar | PASS |
+| 06 | PASS (Dec 5, 2026) | Dec 5, 2026 / Vineet Kumar | PASS |
+| 07 | PASS (Dec 5, 2026) | Dec 5, 2026 / Vineet Kumar ¹ | PASS |
+| 08 | PASS (Dec 5, 2026) | Dec 5, 2026 / Vineet Kumar | PASS |
+| 09 | PASS (Dec 5, 2026) | Dec 5, 2026 / Vineet Kumar ² | PASS |
+| 10 | PASS (Dec 5, 2026) | Dec 5, 2026 / Vineet Kumar | PASS |
+
+Manual runs were done in Google Chrome against live Yahoo Finance data, following the steps above exactly.
+
+¹ TC-07 was run on a Saturday, when the market is closed. The "Prices as of" time moved forward by itself every 10 seconds, moved every 5 seconds after switching the interval, and stopped with *Off*. **Refresh now** refreshed immediately and left the amount invested unchanged. The prices themselves stayed at Friday's close, as expected outside market hours.
+
+² TC-09 cut the app's internet access by routing it through a local proxy that could be switched off, which has the same effect as turning Wi-Fi off. Offline, generating showed the red "Couldn't fetch live market data" error. Going offline mid-session showed the yellow "Live refresh failed" warning with the last values kept. Coming back online cleared the warning on the next refresh.
