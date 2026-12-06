@@ -1,6 +1,6 @@
 # Video Script (~20 minutes)
 
-**Team:** Aishwarya Madhave, Vineet Kumar, Nikhil Hiro Ghind. Slides with speaker notes: `docs/CMPE285_Stock_Portfolio_Engine.pptx`.
+**Team:** Aishwarya Madhave, Vineet Kumar, Nikhil Hiro Ghind. The slide deck with speaker notes is kept with the video, not in this repository.
 
 ## Part A – Slides (5 min or less)
 

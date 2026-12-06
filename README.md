@@ -21,7 +21,6 @@ and charts what the same portfolio was worth over the last 5 trading days.
 | Run everything in 3 commands | [Quick start](#quick-start) |
 | Every assignment requirement and where it is met | [Requirements coverage](#requirements-coverage) |
 | Who did what | [Team and contributions](#team-and-contributions) |
-| Slides for the video (with speaker notes) | [`docs/CMPE285_Stock_Portfolio_Engine.pptx`](docs/CMPE285_Stock_Portfolio_Engine.pptx) |
 
 > **Educational project, not financial advice.** The picks are examples of each investing
 > style. Prices are real (Yahoo Finance); the purchases are simulated and no trades are made.
@@ -96,7 +95,7 @@ Every item in the assignment, how it is met, and the test case that proves it.
 | Output: weekly trend, 5 days of portfolio value history | Line chart, summary and table over the last 5 trading days | `portfolio.five_day_trend` | TC-08 |
 | Decisions: UI, mapping, money split, history display, extras | Documented below, with the reasoning | [Design decisions](#design-decisions) | - |
 | Part 1: ten detailed test cases with setup instructions | 10 test cases with steps and expected results, each also automated | `TEST_CASES.md`, `tests/test_acceptance.py` | TC-01 to TC-10 |
-| Part 2: 5 slides plus a demo of the ten test cases | 5-slide deck with speaker notes and a demo hand-off slide; minute-by-minute demo script | `docs/*.pptx`, `DEMO_SCRIPT.md` | - |
+| Part 2: 5 slides plus a demo of the ten test cases | 5-slide deck with speaker notes (submitted with the video); minute-by-minute demo script | `DEMO_SCRIPT.md` | - |
 
 ---
 
@@ -250,8 +249,6 @@ tests/
   test_acceptance.py           TC-01 … TC-10 against the real UI
   test_allocator.py, test_portfolio.py, test_strategies.py, test_data_provider.py
 docs/
-  CMPE285_Stock_Portfolio_Engine.pptx   Video slides (Part A) with speaker notes
-  SUBMISSION_EMAIL.md          Draft of the Part 1 submission email
   screenshots/                 Images used in this README
 scripts/take_screenshots.py    Regenerates the screenshots (dev tool)
 TEST_CASES.md                  The 10 graded test cases with setup instructions
@@ -265,10 +262,10 @@ DEMO_SCRIPT.md                 Minute-by-minute plan for the video demo (Part B)
 **Part 1: email (one per group)**
 - [ ] `pytest -v` shows **36 passed**; fill in the results log at the end of `TEST_CASES.md`.
 - [ ] Zip the project folder without `.venv/`, `__pycache__/`, `.pytest_cache/` and `.git/`.
-- [ ] Send it using [`docs/SUBMISSION_EMAIL.md`](docs/SUBMISSION_EMAIL.md). The subject line is the group name plus member names, and the body includes the 10 test cases.
+- [ ] Email it with the group name and member names in the subject, and the 10 test cases in the body.
 
 **Part 2: video (about 20 minutes)**
-- [ ] Part A (5 min or less): the 5 slides in `docs/CMPE285_Stock_Portfolio_Engine.pptx`, using the speaker notes.
+- [ ] Part A (5 min or less): the 5 slides (team, architecture, features, extra features, challenges).
 - [ ] Part B (15 min or less): demo of the 10 test cases, following `DEMO_SCRIPT.md`.
 
 ---

@@ -6,3 +6,10 @@ venv/
 .env
 .DS_Store
 .streamlit/secrets.toml
+
+# Submission materials are sent separately (email, slides, zip), never committed
+submission/
+*.pptx
+*.key
+*.zip
+SUBMISSION_EMAIL*.md
