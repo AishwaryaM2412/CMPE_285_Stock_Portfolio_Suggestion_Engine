@@ -19,6 +19,15 @@ class FakeMarketDataProvider:
         # histories: ticker -> list of (ISO date string, close) tuples, oldest first
         self._histories = histories or {}
 
+    def scale_prices(self, factor: float) -> None:
+        """Simulate the market moving: every current price is multiplied by `factor`."""
+        self._prices = {t: p * factor for t, p in self._prices.items()}
+
+    def go_offline(self) -> None:
+        """Simulate losing the connection: every lookup from now on raises MarketDataError."""
+        self._prices = {}
+        self._histories = {}
+
     def get_current_price(self, ticker: str) -> float:
         if ticker not in self._prices:
             raise MarketDataError(f"No fake price configured for '{ticker}'.")

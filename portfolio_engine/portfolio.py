@@ -156,32 +156,60 @@ def current_value(portfolio: Portfolio, provider: MarketDataProvider) -> float:
     return value_portfolio(portfolio, provider).total_value
 
 
-def five_day_trend(
-    portfolio: Portfolio, provider: MarketDataProvider, trading_days: int = 5
-) -> list[TrendPoint]:
+@dataclass(frozen=True)
+class RecentCloses:
+    """The last N trading dates every holding has a close for, and each ticker's close on those dates."""
+
+    dates: list[date]
+    closes: dict[str, dict[date, float]]
+
+    def series(self, ticker: str) -> list[float]:
+        """One ticker's closes on `dates`, oldest first (used for the per-holding sparklines)."""
+        return [self.closes[ticker][d] for d in self.dates]
+
+
+def recent_closes(portfolio: Portfolio, provider: MarketDataProvider, trading_days: int = 5) -> RecentCloses:
     """
-    See the module-level DECISION note above for exactly what this
-    represents. Returns up to `trading_days` TrendPoints, oldest first,
-    using only dates on which every holding has a closing price.
+    Fetches each holding's recent closing prices (in parallel) and keeps
+    only the last `trading_days` dates on which EVERY holding has a close.
+    Any MarketDataError from the provider propagates to the caller.
     """
     if not portfolio.holdings:
-        return []
+        return RecentCloses(dates=[], closes={})
 
     # Ask for a few extra days per ticker so that, after dropping dates some
     # ticker is missing, there are still `trading_days` common dates left.
     lookback = trading_days + 5
-    closes_by_ticker: dict[str, dict[date, float]] = {}
-    for holding in portfolio.holdings:
-        history = provider.get_recent_history(holding.ticker, trading_days=lookback)
-        closes_by_ticker[holding.ticker] = {p.date.date(): p.close for p in history}
+    tickers = [h.ticker for h in portfolio.holdings]
+    with ThreadPoolExecutor(max_workers=min(8, len(tickers))) as pool:
+        histories = list(pool.map(lambda t: provider.get_recent_history(t, trading_days=lookback), tickers))
+    closes_by_ticker = {t: {p.date.date(): p.close for p in h} for t, h in zip(tickers, histories)}
 
     common_dates = set.intersection(*(set(c) for c in closes_by_ticker.values()))
     selected = sorted(common_dates)[-trading_days:]
+    return RecentCloses(dates=selected, closes={t: {d: c[d] for d in selected} for t, c in closes_by_ticker.items()})
+
+
+def five_day_trend(
+    portfolio: Portfolio,
+    provider: MarketDataProvider,
+    trading_days: int = 5,
+    closes: RecentCloses | None = None,
+) -> list[TrendPoint]:
+    """
+    See the module-level DECISION note above for exactly what this
+    represents. Returns up to `trading_days` TrendPoints, oldest first,
+    using only dates on which every holding has a closing price. Pass
+    `closes` (from recent_closes) to reuse prices that were already fetched.
+    """
+    if not portfolio.holdings:
+        return []
+    if closes is None:
+        closes = recent_closes(portfolio, provider, trading_days)
 
     value_by_date: dict[date, float] = defaultdict(float)
     for holding in portfolio.holdings:
-        closes = closes_by_ticker[holding.ticker]
-        for d in selected:
-            value_by_date[d] += closes[d] * holding.shares
+        for d in closes.dates:
+            value_by_date[d] += closes.closes[holding.ticker][d] * holding.shares
 
-    return [TrendPoint(trading_date=d, total_value=value_by_date[d]) for d in selected]
+    return [TrendPoint(trading_date=d, total_value=value_by_date[d]) for d in closes.dates]

@@ -1,5 +1,7 @@
 # Stock Portfolio Suggestion Engine – Test Cases
 
+**CMPE 285 term project. Team:** Aishwarya Madhave, Vineet Kumar, Nikhil Hiro Ghind
+
 Ten test cases for grading. Each one has:
 
 - the **steps** to perform in the running app,
@@ -12,8 +14,8 @@ The automated tests are in `tests/test_acceptance.py`. Each one is named after i
 
 ## Setup instructions (do once)
 
-1. Install **Python 3.10 or newer**. Check with `python --version`.
-2. Unzip the submission and open a terminal in the `stock-portfolio-engine` folder.
+1. Install **Python 3.10 or newer** (we tested on 3.12; very new releases may not have every package yet). Check with `python --version`.
+2. Unzip the submission and open a terminal in the `CMPE_285_Stock_Portfolio_Suggestion_Engine` folder (the one containing `app.py`).
 3. *(Recommended)* Create a virtual environment:
    ```bash
    python -m venv .venv
@@ -65,7 +67,7 @@ The automated tests are in `tests/test_acceptance.py`. Each one is named after i
 |---|---|
 | **Requirement** | Index Investing maps to VTI, IXUS, ILTB. Output: selected stocks and how the money is divided. |
 | **Steps** | Enter **9000**, select **Index Investing**, click **Generate Portfolio**. |
-| **Expected** | The **Your picks** tab shows a card for each of **VTI, IXUS, ILTB**, with a "why it fits" reason.<br>Each gets **$3,000.00 (33.3% of your money)**.<br>The **How your money is split** tab shows 3 holdings. Shares = $3,000 ÷ that ticker's purchase price. |
+| **Expected** | The **Your picks** tab shows a row for each of **VTI, IXUS, ILTB**, with a "why it fits" reason.<br>Each gets **$3,000.00 (33.3% of your money)**.<br>The **How your money is split** tab shows 3 holdings. Shares = $3,000 ÷ that ticker's purchase price. |
 | **Automated** | `test_tc03_single_strategy_index_9000`. At a $100 price, it expects 30 shares each. |
 
 ## TC-04 – Two strategies split 50/50: Growth + Value, $10,000
@@ -83,7 +85,7 @@ The automated tests are in `tests/test_acceptance.py`. Each one is named after i
 |---|---|
 | **Requirement** | How the money is divided (team decision: merge duplicate tickers) |
 | **Steps** | Enter **10000**, select **Ethical Investing** and **Quality Investing**, click **Generate Portfolio**. |
-| **Expected** | The **Your picks** tab shows an MSFT card under **both** styles, at $1,250 each.<br>The **How your money is split** tab shows a note that MSFT was picked by both styles, and its table has **7** holdings, not 8.<br>MSFT shows **$2,500.00 (25%)**, and "Suggested by" reads *Ethical Investing, Quality Investing*.<br>MSFT is bought at one price, because its price is fetched only once. |
+| **Expected** | The **Your picks** tab lists MSFT under **both** styles, at $1,250 each.<br>The **How your money is split** tab shows a note that MSFT was picked by both styles, and its table has **7** holdings, not 8.<br>MSFT shows **$2,500.00 (25%)**, and "Suggested by" reads *Ethical Investing, Quality Investing*.<br>MSFT is bought at one price, because its price is fetched only once. |
 | **Automated** | `test_tc05_overlapping_ticker_is_consolidated` |
 
 ## TC-06 – Every strategy maps to at least 3 stocks/ETFs
@@ -100,8 +102,8 @@ The automated tests are in `tests/test_acceptance.py`. Each one is named after i
 | | |
 |---|---|
 | **Requirement** | Output: current values of the portfolio, kept up to date (live from the internet) |
-| **Steps** | 1. Generate any portfolio, for example **10000** with **Index Investing**. Do this during market hours.<br>2. Look at the **Live value** box and note the **"Prices as of"** time.<br>3. Wait about 10 seconds without clicking anything.<br>4. Click **Refresh now**.<br>5. In the sidebar, change **Refresh current value** to *Every 5 seconds*, then to *Off*. |
-| **Expected** | The **Live value** box shows Amount invested, **Current value**, Change since purchase, a one-line summary, and (under *Live price of each holding*) a table of current prices.<br>Step 3: the "Prices as of" time moves forward by itself (default every 10 s), and the values follow the market.<br>Step 4: an immediate refresh. Amount invested and share counts stay the same; only the prices change.<br>Step 5: the refresh rate changes, and with *Off* the time stops moving. |
+| **Steps** | 1. Generate any portfolio, for example **10000** with **Index Investing**. Do this during market hours.<br>2. Look at the big **Current value** at the top of the portfolio and note the **"Prices as of"** time under it.<br>3. Wait about 10 seconds without clicking anything.<br>4. Click **Refresh now**.<br>5. In the **Refresh live value** menu (top right of the portfolio), choose *Every 5 seconds*, then *Off*. |
+| **Expected** | The portfolio shows the big **Current value** with the change since purchase, the 5-day chart, then Amount invested, Change since purchase and a one-line summary. The **Holdings** list on the right shows each live price (expand *Live price of each holding* for the full table).<br>Step 3: the "Prices as of" time moves forward by itself (default every 10 s), and the values follow the market.<br>Step 4: an immediate refresh. Amount invested and share counts stay the same; only the prices change.<br>Step 5: the refresh rate changes, and with *Off* the time stops moving. |
 | **Automated** | `test_tc07_current_value_reflects_live_prices`. The fake price moves +5%, and the test expects $10,000 → $10,500 (change +$500.00) after **Refresh now**. |
 
 ## TC-08 – 5-day history of the overall portfolio value
@@ -137,13 +139,13 @@ The automated tests are in `tests/test_acceptance.py`. Each one is named after i
 
 | TC | Automated (`pytest`) | Manual run – date / tester | Pass? |
 |---|---|---|---|
-| 01 | | | |
-| 02 | | | |
-| 03 | | | |
-| 04 | | | |
-| 05 | | | |
-| 06 | | | |
-| 07 | | | |
-| 08 | | | |
-| 09 | | | |
-| 10 | | | |
+| 01 | PASS (Dec 5, 2026) | | |
+| 02 | PASS (Dec 5, 2026) | | |
+| 03 | PASS (Dec 5, 2026) | | |
+| 04 | PASS (Dec 5, 2026) | | |
+| 05 | PASS (Dec 5, 2026) | | |
+| 06 | PASS (Dec 5, 2026) | | |
+| 07 | PASS (Dec 5, 2026) | | |
+| 08 | PASS (Dec 5, 2026) | | |
+| 09 | PASS (Dec 5, 2026) | | |
+| 10 | PASS (Dec 5, 2026) | | |

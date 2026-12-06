@@ -1,8 +1,24 @@
 [theme]
-primaryColor = "#22C55E"
+base = "dark"
+primaryColor = "#00C805"
+backgroundColor = "#000000"
+secondaryBackgroundColor = "#16181A"
+textColor = "#F5F7F8"
+borderColor = "#2B2F33"
+dataframeBorderColor = "#2B2F33"
+greenColor = "#00C805"
+redColor = "#FF5000"
+linkColor = "#00C805"
+font = "Instrument Sans:https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap, sans-serif"
+baseRadius = "0.75rem"
+buttonRadius = "999px"
+showWidgetBorder = true
 
 [browser]
 gatherUsageStats = false
 
 [server]
 headless = true
+
+[client]
+toolbarMode = "minimal"

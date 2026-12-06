@@ -126,13 +126,16 @@ def test_tc06_every_strategy_produces_at_least_three_picks(monkeypatch, strategy
 
 # TC-07 ---------------------------------------------------------------------
 def test_tc07_current_value_reflects_live_prices(monkeypatch):
-    at = run_app(monkeypatch, full_fake_provider(), amount=10000, strategies=["Index Investing"])
+    provider = full_fake_provider()
+    at = run_app(monkeypatch, provider, amount=10000, strategies=["Index Investing"])
     assert metric(at, "Current value").value == "$10,000.00"
     assert any("Prices as of" in c.value for c in at.caption)
     assert any("auto-refreshing every 10 seconds" in c.value for c in at.caption)
 
-    # Market moves +5%; "Refresh now" re-fetches without regenerating.
-    monkeypatch.setattr("portfolio_engine.data_provider.MarketDataProvider", lambda: full_fake_provider(1.05))
+    # Market moves +5%; "Refresh now" re-fetches without regenerating. The
+    # click reruns only the live-value fragment, so the change has to happen
+    # on the provider the app already uses (just as real prices do).
+    provider.scale_prices(1.05)
     next(b for b in at.button if b.label == "Refresh now").click().run()
     assert not at.exception
     assert metric(at, "Current value").value == "$10,500.00"
@@ -177,8 +180,9 @@ def test_tc09_live_data_failure_is_handled_gracefully(monkeypatch):
     assert not at.subheader
 
     # Failure during a later live refresh keeps the last good numbers.
-    at = run_app(monkeypatch, full_fake_provider(), amount=10000, strategies=["Value Investing"])
-    monkeypatch.setattr("portfolio_engine.data_provider.MarketDataProvider", lambda: broken)
+    provider = full_fake_provider()
+    at = run_app(monkeypatch, provider, amount=10000, strategies=["Value Investing"])
+    provider.go_offline()
     next(b for b in at.button if b.label == "Refresh now").click().run()
     assert not at.exception
     assert any("Live refresh failed" in w.value for w in at.warning)
